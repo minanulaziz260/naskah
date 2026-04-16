@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Affiliate Script Generator AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0f; --card: #12121a; --card2: #1a1a26; --border: #2a2a3d;
+      --accent: #7c3aed; --accent2: #a855f7; --accent3: #ec4899;
+      --green: #10b981; --yellow: #f59e0b; --blue: #3b82f6;
+      --text: #f1f5f9; --muted: #94a3b8; --radius: 16px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .header { background: linear-gradient(135deg, #0f0c29, #302b63, #24243e); padding: 28px 20px; text-align: center; border-bottom: 1px solid var(--border); position: relative; overflow: hidden; }
+    .header::before { content: ''; position: absolute; top: -60px; left: 50%; transform: translateX(-50%); width: 400px; height: 200px; background: radial-gradient(ellipse, rgba(168,85,247,0.3), transparent 70%); pointer-events: none; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(124,58,237,0.2); border: 1px solid rgba(168,85,247,0.4); border-radius: 999px; padding: 4px 14px; font-size: 12px; font-weight: 600; color: var(--accent2); margin-bottom: 12px; letter-spacing: 0.5px; }
+    .header h1 { font-size: clamp(22px, 5vw, 32px); font-weight: 800; background: linear-gradient(135deg, #fff 30%, #a855f7 70%, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1.2; }
+    .header p { color: var(--muted); font-size: 14px; margin-top: 8px; }
+    .container { max-width: 780px; margin: 0 auto; padding: 24px 16px 60px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; margin-bottom: 20px; }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    .card-title .icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.5px; }
+    input, textarea, select { width: 100%; background: var(--card2); border: 1.5px solid var(--border); border-radius: 10px; padding: 12px 14px; color: var(--text); font-family: inherit; font-size: 14px; transition: border-color 0.2s, box-shadow 0.2s; outline: none; margin-bottom: 16px; resize: vertical; }
+    input:focus, textarea:focus { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(168,85,247,0.15); }
+    input::placeholder, textarea::placeholder { color: #475569; }
+    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media(max-width:520px){ .input-row { grid-template-columns: 1fr; } }
+    .api-wrapper { position: relative; }
+    .api-wrapper input { padding-right: 44px; }
+    .toggle-eye { position: absolute; right: 12px; top: 12px; cursor: pointer; color: var(--muted); font-size: 16px; background: none; border: none; padding: 2px; }
+    .api-hint { font-size: 12px; color: var(--muted); margin-top: -12px; margin-bottom: 16px; }
+    .api-hint a { color: var(--accent2); text-decoration: none; }
+    .api-hint a:hover { text-decoration: underline; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .chip { padding: 6px 14px; border-radius: 999px; border: 1.5px solid var(--border); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: var(--muted); background: transparent; }
+    .chip:hover { border-color: var(--accent2); color: var(--accent2); }
+    .chip.active { background: rgba(168,85,247,0.15); border-color: var(--accent2); color: var(--accent2); }
+    .btn-generate { width: 100%; padding: 16px; background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3)); border: none; border-radius: 12px; color: white; font-size: 16px; font-weight: 700; cursor: pointer; transition: opacity 0.2s, transform 0.1s, box-shadow 0.2s; letter-spacing: 0.3px; }
+    .btn-generate:hover:not(:disabled) { opacity: 0.92; box-shadow: 0 8px 30px rgba(168,85,247,0.4); transform: translateY(-1px); }
+    .btn-generate:disabled { opacity: 0.5; cursor: not-allowed; }
+    .loading-wrap { display: none; flex-direction: column; align-items: center; padding: 40px 20px; gap: 16px; }
+    .loading-wrap.show { display: flex; }
+    .spinner { width: 44px; height: 44px; border: 3px solid var(--border); border-top-color: var(--accent2); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { color: var(--muted); font-size: 14px; font-weight: 500; }
+    #output { display: none; }
+    #output.show { display: block; }
+    .version-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 20px; overflow: hidden; }
+    .version-header { padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+    .version-title { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+    .version-badge { padding: 3px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+    .v1 .version-badge { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+    .v2 .version-badge { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+    .v3 .version-badge { background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+    .btn-copy-all { padding: 6px 14px; background: transparent; border: 1.5px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+    .btn-copy-all:hover { border-color: var(--accent2); color: var(--accent2); }
+    .btn-copy-all.copied { border-color: var(--green); color: var(--green); }
+    .version-body { padding: 20px; }
+    .segment { margin-bottom: 16px; background: var(--card2); border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+    .segment:last-child { margin-bottom: 0; }
+    .segment-header { padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+    .segment-label { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+    .seg-hook .segment-label { color: #f87171; }
+    .seg-isi .segment-label { color: #60a5fa; }
+    .seg-closing .segment-label { color: #34d399; }
+    .seg-time { font-size: 10px; color: var(--muted); font-weight: 500; }
+    .btn-copy-seg { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 12px; padding: 2px 6px; border-radius: 6px; font-family: inherit; transition: all 0.2s; }
+    .btn-copy-seg:hover { color: var(--accent2); }
+    .segment-text { padding: 12px 14px; font-size: 14px; line-height: 1.65; color: var(--text); white-space: pre-wrap; }
+    .extras-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; margin-bottom: 20px; }
+    .extras-title { font-size: 14px; font-weight: 700; margin-bottom: 14px; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    .hook-list, .cta-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .hook-item, .cta-item { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; font-size: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; transition: border-color 0.2s; }
+    .hook-item:hover, .cta-item:hover { border-color: rgba(168,85,247,0.3); }
+    .hook-num { font-size: 11px; font-weight: 700; color: var(--accent2); min-width: 20px; }
+    .hook-text { flex: 1; line-height: 1.5; }
+    .btn-copy-item { background: none; border: 1px solid var(--border); cursor: pointer; color: var(--muted); font-size: 11px; padding: 4px 8px; border-radius: 6px; font-family: inherit; font-weight: 600; transition: all 0.2s; }
+    .btn-copy-item:hover { border-color: var(--accent2); color: var(--accent2); }
+    .btn-copy-item.copied { border-color: var(--green); color: var(--green); }
+    .product-info { display: none; background: rgba(124,58,237,0.08); border: 1px solid rgba(168,85,247,0.25); border-radius: 12px; padding: 16px; margin-bottom: 20px; font-size: 13px; line-height: 1.7; color: var(--muted); white-space: pre-wrap; }
+    .product-info.show { display: block; }
+    .product-info-title { font-size: 12px; font-weight: 700; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .error-box { display: none; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 12px; padding: 16px; font-size: 13px; color: #fca5a5; margin-bottom: 16px; }
+    .error-box.show { display: block; }
+    .footer { text-align: center; padding: 20px; font-size: 12px; color: #334155; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+    .tone-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    @media(max-width:400px){ .tone-grid { grid-template-columns: repeat(2, 1fr); } }
+    .tone-btn { padding: 8px 6px; background: var(--card2); border: 1.5px solid var(--border); border-radius: 10px; color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; text-align: center; font-family: inherit; }
+    .tone-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+    .tone-btn.active { background: rgba(168,85,247,0.15); border-color: var(--accent2); color: var(--accent2); }
+    .tone-btn .tone-emoji { display: block; font-size: 18px; margin-bottom: 4px; }
+    .btn-regen { width: 100%; padding: 13px; background: transparent; border: 1.5px solid var(--border); border-radius: 10px; color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all 0.2s; margin-top: 4px; }
+    .btn-regen:hover { border-color: var(--accent2); color: var(--accent2); }
+    .btn-regen:disabled { opacity: 0.4; cursor: not-allowed; }
+    .tip-box { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); border-radius: 10px; padding: 12px 14px; font-size: 12px; color: #fcd34d; margin-bottom: 16px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+<div class="header">
+  <div class="badge">✦ Powered by Gemini AI</div>
+  <h1>🎬 Affiliate Script Generator</h1>
+  <p>Buat naskah video viral TikTok & Reels dari link produk kamu</p>
+</div>
+<div class="container">
+  <div class="card">
+    <div class="card-title"><span class="icon" style="background:rgba(59,130,246,0.15)">🔑</span>Setup API Key</div>
+    <label>Gemini API Key</label>
+    <div class="api-wrapper">
+      <input type="password" id="apiKey" placeholder="AIzaSy..." autocomplete="off"/>
+      <button class="toggle-eye" onclick="toggleKey()" title="Toggle visibility">👁️</button>
+    </div>
+    <p class="api-hint">Gratis dari <a href="https://aistudio.google.com/app/apikey" target="_blank">Google AI Studio →</a> &nbsp;|&nbsp; Key tersimpan di browser kamu saja</p>
+  </div>
+  <div class="card">
+    <div class="card-title"><span class="icon" style="background:rgba(168,85,247,0.15)">🔗</span>Produk & Target</div>
+    <label>Link Produk</label>
+    <input type="url" id="productUrl" placeholder="https://shopee.co.id/... atau https://tokopedia.com/..."/>
+    <div class="tip-box">💡 <strong>Tip:</strong> Isi juga detail produk manual di bawah agar hasil lebih akurat & personal.</div>
+    <div class="input-row">
+      <div><label>Nama Produk</label><input type="text" id="productName" placeholder="cth: Serum Vitamin C 30ml"/></div>
+      <div><label>Harga (opsional)</label><input type="text" id="productPrice" placeholder="cth: Rp 89.000"/></div>
+    </div>
+    <label>Keunggulan / Benefit Utama</label>
+    <textarea id="productBenefit" rows="2" placeholder="cth: mencerahkan kulit dalam 7 hari, BPOM, cocok kulit sensitif..."></textarea>
+    <label>Target Market</label>
+    <input type="text" id="targetMarket" placeholder="cth: cewek 18–30 tahun, kulit kusam, suka skincare affordable"/>
+    <label>Platform Video</label>
+    <div class="chips" id="platformChips">
+      <button class="chip active" onclick="toggleChip(this)">TikTok</button>
+      <button class="chip" onclick="toggleChip(this)">Instagram Reels</button>
+      <button class="chip" onclick="toggleChip(this)">Shopee Video</button>
+      <button class="chip" onclick="toggleChip(this)">Facebook Ads</button>
+      <button class="chip" onclick="toggleChip(this)">YouTube Shorts</button>
+    </div>
+    <label>Tone / Gaya Bicara</label>
+    <div class="tone-grid">
+      <button class="tone-btn active" onclick="selectTone(this)" data-tone="Gen Z casual"><span class="tone-emoji">😎</span>Gen Z</button>
+      <button class="tone-btn" onclick="selectTone(this)" data-tone="Friendly & relatable"><span class="tone-emoji">🤝</span>Friendly</button>
+      <button class="tone-btn" onclick="selectTone(this)" data-tone="Excited & energetic"><span class="tone-emoji">🔥</span>Energetic</button>
+      <button class="tone-btn" onclick="selectTone(this)" data-tone="Soft & aesthetic"><span class="tone-emoji">🌸</span>Aesthetic</button>
+      <button class="tone-btn" onclick="selectTone(this)" data-tone="Candid & honest review"><span class="tone-emoji">🎯</span>Candid</button>
+      <button class="tone-btn" onclick="selectTone(this)" data-tone="Funny & witty"><span class="tone-emoji">😂</span>Funny</button>
+    </div>
+    <hr class="divider"/>
+    <div class="error-box" id="errorBox"></div>
+    <button class="btn-generate" id="btnGenerate" onclick="generate()">✨ Generate Naskah Sekarang</button>
+  </div>
+  <div class="loading-wrap" id="loadingWrap">
+    <div class="spinner"></div>
+    <div class="loading-text" id="loadingText">🤖 AI lagi nulis naskah viral buat kamu...</div>
+  </div>
+  <div id="output">
+    <div class="product-info show" id="productAnalysis">
+      <div class="product-info-title">📊 Analisa Produk AI</div>
+      <div id="analysisText"></div>
+    </div>
+    <div class="version-card v1" id="v1card">
+      <div class="version-header">
+        <div class="version-title"><span>Versi 1</span><span class="version-badge">Problem–Solution</span></div>
+        <button class="btn-copy-all" onclick="copyAll('v1')">📋 Copy Semua</button>
+      </div>
+      <div class="version-body">
+        <div class="segment seg-hook"><div class="segment-header"><span class="segment-label">🎣 Hook</span><span class="seg-time">0–3 dtk</span><button class="btn-copy-seg" onclick="copySeg('hook1')">copy</button></div><div class="segment-text" id="hook1"></div></div>
+        <div class="segment seg-isi"><div class="segment-header"><span class="segment-label">💬 Isi</span><span class="seg-time">3–12 dtk</span><button class="btn-copy-seg" onclick="copySeg('isi1')">copy</button></div><div class="segment-text" id="isi1"></div></div>
+        <div class="segment seg-closing"><div class="segment-header"><span class="segment-label">🎬 Closing</span><span class="seg-time">12–15 dtk</span><button class="btn-copy-seg" onclick="copySeg('closing1')">copy</button></div><div class="segment-text" id="closing1"></div></div>
+      </div>
+    </div>
+    <div class="version-card v2" id="v2card">
+      <div class="version-header">
+        <div class="version-title"><span>Versi 2</span><span class="version-badge">FOMO / Urgency</span></div>
+        <button class="btn-copy-all" onclick="copyAll('v2')">📋 Copy Semua</button>
+      </div>
+      <div class="version-body">
+        <div class="segment seg-hook"><div class="segment-header"><span class="segment-label">🎣 Hook</span><span class="seg-time">0–3 dtk</span><button class="btn-copy-seg" onclick="copySeg('hook2')">copy</button></div><div class="segment-text" id="hook2"></div></div>
+        <div class="segment seg-isi"><div class="segment-header"><span class="segment-label">💬 Isi</span><span class="seg-time">3–12 dtk</span><button class="btn-copy-seg" onclick="copySeg('isi2')">copy</button></div><div class="segment-text" id="isi2"></div></div>
+        <div class="segment seg-closing"><div class="segment-header"><span class="segment-label">🎬 Closing</span><span class="seg-time">12–15 dtk</span><button class="btn-copy-seg" onclick="copySeg('closing2')">copy</button></div><div class="segment-text" id="closing2"></div></div>
+      </div>
+    </div>
+    <div class="version-card v3" id="v3card">
+      <div class="version-header">
+        <div class="version-title"><span>Versi 3</span><span class="version-badge">Review Jujur</span></div>
+        <button class="btn-copy-all" onclick="copyAll('v3')">📋 Copy Semua</button>
+      </div>
+      <div class="version-body">
+        <div class="segment seg-hook"><div class="segment-header"><span class="segment-label">🎣 Hook</span><span class="seg-time">0–3 dtk</span><button class="btn-copy-seg" onclick="copySeg('hook3')">copy</button></div><div class="segment-text" id="hook3"></div></div>
+        <div class="segment seg-isi"><div class="segment-header"><span class="segment-label">💬 Isi</span><span class="seg-time">3–12 dtk</span><button class="btn-copy-seg" onclick="copySeg('isi3')">copy</button></div><div class="segment-text" id="isi3"></div></div>
+        <div class="segment seg-closing"><div class="segment-header"><span class="segment-label">🎬 Closing</span><span class="seg-time">12–15 dtk</span><button class="btn-copy-seg" onclick="copySeg('closing3')">copy</button></div><div class="segment-text" id="closing3"></div></div>
+      </div>
+    </div>
+    <div class="extras-card">
+      <div class="extras-title">⚡ 3 Hook Alternatif (≤10 kata)</div>
+      <ul class="hook-list" id="altHooks"></ul>
+    </div>
+    <div class="extras-card">
+      <div class="extras-title">📢 3 Opsi CTA Tambahan</div>
+      <ul class="cta-list" id="altCtas"></ul>
+    </div>
+    <button class="btn-regen" id="btnRegen" onclick="generate()">🔄 Generate Ulang (Variasi Baru)</button>
+  </div>
+</div>
+<div class="footer">Made with ❤️ for Affiliate Creators · Affiliate Script Generator AI v1.0</div>
+<script>
+let selectedTone = 'Gen Z casual';
+let selectedPlatforms = ['TikTok'];
+function toggleKey() { const k = document.getElementById('apiKey'); k.type = k.type === 'password' ? 'text' : 'password'; }
+window.addEventListener('load', () => { const saved = localStorage.getItem('gemini_api_key'); if (saved) document.getElementById('apiKey').value = saved; });
+function toggleChip(el) { el.classList.toggle('active'); selectedPlatforms = Array.from(document.querySelectorAll('#platformChips .chip.active')).map(c => c.textContent.trim()); if (selectedPlatforms.length === 0) { el.classList.add('active'); selectedPlatforms = [el.textContent.trim()]; } }
+function selectTone(el) { document.querySelectorAll('.tone-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); selectedTone = el.dataset.tone; }
+async function generate() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const url = document.getElementById('productUrl').value.trim();
+  const name = document.getElementById('productName').value.trim();
+  const price = document.getElementById('productPrice').value.trim();
+  const benefit = document.getElementById('productBenefit').value.trim();
+  const target = document.getElementById('targetMarket').value.trim();
+  hideError();
+  if (!apiKey) return showError('⚠️ Masukkan Gemini API Key dulu ya!');
+  if (!name && !url) return showError('⚠️ Isi minimal Nama Produk atau Link Produk ya!');
+  localStorage.setItem('gemini_api_key', apiKey);
+  setLoading(true);
+  document.getElementById('output').classList.remove('show');
+  const platforms = selectedPlatforms.join(', ') || 'TikTok';
+  const prompt = `Kamu adalah AI Content Strategist & Affiliate Script Generator profesional yang terlatih dari data performa tinggi social media (TikTok, Reels, Facebook Ads, Shopee Video) 2025–2026.\n\nDATA PRODUK:\n- Link: ${url||'(tidak ada)'}\n- Nama Produk: ${name||'(dari link)'}\n- Harga: ${price||'tidak disebutkan'}\n- Benefit/Keunggulan: ${benefit||'analisa dari nama produk'}\n- Target Market: ${target||'umum'}\n- Platform: ${platforms}\n- Tone/Gaya: ${selectedTone}\n\nTUGAS KAMU:\n1. Buat singkat ANALISA PRODUK (max 4 baris): nama produk, pain point target, benefit utama, positioning.\n2. Buat 3 versi naskah video affiliate 15 detik dengan struktur ketat:\n   - Hook (0–3 dtk): scroll-stopping, bisa pertanyaan/shock statement/relatable pain, MAKS 15 kata\n   - Isi (3–12 dtk): fokus benefit bukan fitur, seperti pengalaman pribadi, natural, maks 50 kata\n   - Closing (12–15 dtk): soft CTA, tidak jualan banget, maks 10 kata\n3. Buat 3 Hook alternatif super pendek (≤10 kata masing-masing)\n4. Buat 3 opsi CTA tambahan yang soft & natural (≤10 kata masing-masing)\n\nPENTING:\n- Bahasa Indonesia, santai kekinian ${selectedTone} style\n- Terasa seperti UGC review jujur bukan iklan\n- Tidak hard selling, tidak klaim berlebihan\n- Setiap versi WAJIB punya angle berbeda:\n  • Versi 1 = Problem–Solution angle\n  • Versi 2 = FOMO/Urgency angle\n  • Versi 3 = Review jujur/first impression angle\n\nOUTPUT FORMAT (WAJIB PERSIS seperti ini):\n\n===ANALISA===\n[analisa produk singkat]\n===END_ANALISA===\n\n===V1===\nHOOK: [teks hook versi 1]\nISI: [teks isi versi 1]\nCLOSING: [teks closing versi 1]\n===END_V1===\n\n===V2===\nHOOK: [teks hook versi 2]\nISI: [teks isi versi 2]\nCLOSING: [teks closing versi 2]\n===END_V2===\n\n===V3===\nHOOK: [teks hook versi 3]\nISI: [teks isi versi 3]\nCLOSING: [teks closing versi 3]\n===END_V3===\n\n===HOOKS===\n1. [hook alt 1]\n2. [hook alt 2]\n3. [hook alt 3]\n===END_HOOKS===\n\n===CTA===\n1. [cta 1]\n2. [cta 2]\n3. [cta 3]\n===END_CTA===`;
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.9, topK: 40, topP: 0.95, maxOutputTokens: 1800 } }) });
+    if (!res.ok) { const err = await res.json(); throw new Error(err.error?.message || `HTTP ${res.status}`); }
+    const data = await res.json();
+    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    if (!text) throw new Error('Respon AI kosong. Coba lagi ya!');
+    parseAndRender(text);
+    setLoading(false);
+    document.getElementById('output').classList.add('show');
+    document.getElementById('output').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch(e) { setLoading(false); showError('❌ Error: ' + e.message); }
+}
+function parseAndRender(text) {
+  const get = (tag) => { const re = new RegExp(`===${tag}===\\n?([\\s\\S]*?)===END_${tag}===`,'i'); const m = text.match(re); return m ? m[1].trim() : ''; };
+  const getField = (block, field) => { const re = new RegExp(`^${field}:\\s*(.+)$`,'im'); const m = block.match(re); return m ? m[1].trim() : ''; };
+  const analisa = get('ANALISA'); const v1 = get('V1'); const v2 = get('V2'); const v3 = get('V3'); const hooks = get('HOOKS'); const ctas = get('CTA');
+  document.getElementById('analysisText').textContent = analisa;
+  [{num:1,block:v1},{num:2,block:v2},{num:3,block:v3}].forEach(({num,block}) => { document.getElementById('hook'+num).textContent = getField(block,'HOOK')||'—'; document.getElementById('isi'+num).textContent = getField(block,'ISI')||'—'; document.getElementById('closing'+num).textContent = getField(block,'CLOSING')||'—'; });
+  const renderList = (lines, containerId, isHook) => {
+    const el = document.getElementById(containerId); el.innerHTML = '';
+    const items = lines.split('\n').filter(l => l.match(/^\d+\./));
+    items.forEach((line, i) => { const t = line.replace(/^\d+\.\s*/,'').trim(); if(t) el.innerHTML += `<li class="${isHook?'hook':'cta'}-item"><span class="hook-num">${i+1}</span><span class="hook-text">${t}</span><button class="btn-copy-item" onclick="copyText(\`${t.replace(/`/g,'\\`')}\`, this)">📋 copy</button></li>`; });
+    if(!items.length) el.innerHTML = `<li class="${isHook?'hook':'cta'}-item"><span class="hook-text">—</span></li>`;
+  };
+  renderList(hooks, 'altHooks', true); renderList(ctas, 'altCtas', false);
+}
+function copySeg(id) { const el = document.getElementById(id); if(el) navigator.clipboard.writeText(el.textContent); }
+function copyAll(ver) { const n = ver.slice(1); const h = document.getElementById('hook'+n)?.textContent||''; const i = document.getElementById('isi'+n)?.textContent||''; const c = document.getElementById('closing'+n)?.textContent||''; const full = `[VERSI ${n}]\nHook (0-3 dtk):\n${h}\n\nIsi (3-12 dtk):\n${i}\n\nClosing (12-15 dtk):\n${c}`; navigator.clipboard.writeText(full).then(() => { const btn = document.querySelector(`#${ver}card .btn-copy-all`); if(btn){btn.textContent='✅ Tersalin!';btn.classList.add('copied');setTimeout(()=>{btn.textContent='📋 Copy Semua';btn.classList.remove('copied');},2000);} }); }
+function copyText(text, btn) { navigator.clipboard.writeText(text).then(() => { if(btn){btn.textContent='✅';btn.classList.add('copied');setTimeout(()=>{btn.textContent='📋 copy';btn.classList.remove('copied');},2000);} }); }
+function setLoading(show) { document.getElementById('loadingWrap').classList.toggle('show',show); document.getElementById('btnGenerate').disabled=show; const r=document.getElementById('btnRegen'); if(r) r.disabled=show; }
+function showError(msg) { const el=document.getElementById('errorBox'); el.textContent=msg; el.classList.add('show'); }
+function hideError() { document.getElementById('errorBox').classList.remove('show'); }
+document.addEventListener('keydown', e => { if(e.key==='Enter'&&e.ctrlKey) generate(); });
+</script>
+</body>
+</html>
